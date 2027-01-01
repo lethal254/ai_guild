@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MEMBER
+  HOST
+  ADMIN
+}
+
+enum ActivityType {
+  HOST_SESSION
+  SHIP_PROJECT
+  DEMO_PROJECT
+  ATTEND_SESSION
+  HELP_PEER_REVIEW
+  SHARE_WORK
+  COMPLETE_CHALLENGE
+}
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ProofKind {
+  ARTIFACT_LINK
+  TEAMMATE_CONFIRMATION
+  HOST_APPROVAL
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  name               String
+  role               Role     @default(MEMBER)
+  bio                String?
+  title              String?
+  joinedAt           DateTime @default(now())
+  showOnLeaderboard  Boolean  @default(true)
+  lifetimeXp         Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  claims             ActivityClaim[]         @relation("ClaimAuthor")
+  reviewedClaims     ActivityClaim[]         @relation("ClaimReviewer")
+  teammateClaims     ActivityClaim[]         @relation("ClaimTeammate")
+  xpEvents           XpEvent[]
+  kudosGiven         Kudos[]                 @relation("KudosFrom")
+  kudosReceived      Kudos[]                 @relation("KudosTo")
+  challengesCreated  Challenge[]
+  submissions        ChallengeSubmission[]
+  badges             UserBadge[]
+  sessions           Session[]
+  freezeUses         StreakFreezeUse[]
+  streak             StreakState?
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  year      Int
+  quarter   Int
+  name      String
+  startsAt  DateTime
+  endsAt    DateTime
+
+  claims        ActivityClaim[]
+  xpEvents      XpEvent[]
+  kudos         Kudos[]
+  challenges    Challenge[]
+  freezeUses    StreakFreezeUse[]
+
+  @@unique([year, quarter])
+}
+
+model ActivityClaim {
+  id              String       @id @default(cuid())
+  userId          String
+  seasonId        String
+  type            ActivityType
+  title           String
+  description     String?
+  proofKind       ProofKind
+  proofUrl        String?
+  proofNote       String?
+  teammateId      String?
+  occurredOn      DateTime
+  weekKey         String
+  status          ClaimStatus  @default(PENDING)
+  xpAwarded       Int          @default(0)
+  capNote         String?
+  reviewNote      String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  challengeSubmissionId String? @unique
+  createdAt       DateTime     @default(now())
+
+  user            User         @relation("ClaimAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  season          Season       @relation(fields: [seasonId], references: [id])
+  teammate        User?        @relation("ClaimTeammate", fields: [teammateId], references: [id])
+  reviewedBy      User?        @relation("ClaimReviewer", fields: [reviewedById], references: [id])
+  xpEvents        XpEvent[]
+  challengeSubmission ChallengeSubmission? @relation(fields: [challengeSubmissionId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId, type, weekKey])
+  @@index([userId, seasonId])
+}
+
+model XpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  seasonId  String
+  claimId   String?
+  amount    Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  season    Season   @relation(fields: [seasonId], references: [id])
+  claim     ActivityClaim? @relation(fields: [claimId], references: [id])
+
+  @@index([seasonId, userId])
+}
+
+model Kudos {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  seasonId   String
+  message    String
+  createdAt  DateTime @default(now())
+
+  fromUser   User     @relation("KudosFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser     User     @relation("KudosTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  season     Season   @relation(fields: [seasonId], references: [id])
+
+  @@index([toUserId, seasonId])
+  @@index([fromUserId, createdAt])
+}
+
+model Challenge {
+  id          String   @id @default(cuid())
+  seasonId    String
+  title       String
+  description String
+  startsAt    DateTime
+  endsAt      DateTime
+  createdById String
+  createdAt   DateTime @default(now())
+
+  season      Season   @relation(fields: [seasonId], references: [id])
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  submissions ChallengeSubmission[]
+}
+
+model ChallengeSubmission {
+  id          String      @id @default(cuid())
+  challengeId String
+  userId      String
+  title       String
+  url         String
+  notes       String?
+  status      ClaimStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+
+  challenge   Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  claim       ActivityClaim?
+
+  @@unique([challengeId, userId])
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  description String
+  icon        String
+  users       UserBadge[]
+}
+
+model UserBadge {
+  userId    String
+  badgeId   String
+  earnedAt  DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badgeId])
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StreakState {
+  userId              String  @id
+  currentStreak       Int     @default(0)
+  longestStreak       Int     @default(0)
+  lastActiveWeek      String?
+  user                User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StreakFreezeUse {
+  id        String   @id @default(cuid())
+  userId    String
+  seasonId  String
+  weekKey   String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  season    Season   @relation(fields: [seasonId], references: [id])
+
+  @@unique([userId, weekKey])
+}
+
+// Extension points (not implemented in MVP):
+// - Team, TeamMembership, TeamXpEvent for a team leaderboard
+// - Duel / TeamBattle tables for head-to-head play
+// - Bounty posts with claim workflow
+// - TeamsWebhookEvent for a Microsoft Teams bot or tab
