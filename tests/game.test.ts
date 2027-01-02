@@ -5,6 +5,8 @@ import { evaluateStreak } from "../src/lib/game/streaks";
 import { seasonForDate, weekKey, addWeeks } from "../src/lib/game/calendar";
 import { badgesEarned } from "../src/lib/game/badges";
 import { GAME } from "../src/config/game";
+import { medalDisplayName, rankDisplayName, rankLegacyLabel } from "../src/lib/pirate/display";
+import { plural } from "../src/lib/pirate/copy";
 
 describe("ranks", () => {
   it("starts at Curious and never goes down as XP grows", () => {
@@ -24,6 +26,23 @@ describe("ranks", () => {
     expect(nextRank(4200)).toBeNull();
     expect(didRankUp(490, 500)).toBe(true);
     expect(didRankUp(500, 540)).toBe(false);
+  });
+
+  it("maps each rank slug to a pirate display name without changing thresholds", () => {
+    expect(GAME.ranks.map((rank) => [rank.slug, rank.minXp, rankDisplayName(rank)])).toEqual([
+      ["curious", 0, "Deckhand"],
+      ["tinkerer", 150, "Swabbie"],
+      ["builder", 500, "Sailor"],
+      ["artisan", 1000, "Boatswain"],
+      ["mentor", 1800, "Quartermaster"],
+      ["champion", 2800, "Captain"],
+      ["guild-sage", 4200, "Pirate Legend"],
+    ]);
+    expect(rankLegacyLabel(rankForXp(2800))).toBe("Captain · formerly Champion");
+    expect(medalDisplayName("first-ship", "First Ship")).toBe("Maiden Voyage");
+    expect(medalDisplayName("helper", "Helpful Hand")).toBe("Helping Hand");
+    expect(plural(1, "anchor")).toBe("1 anchor");
+    expect(plural(2, "flag")).toBe("2 flags");
   });
 });
 

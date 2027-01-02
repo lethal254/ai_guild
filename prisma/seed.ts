@@ -40,7 +40,14 @@ async function main() {
   }
 
   for (const badge of GAME.badges) {
-    await prisma.badge.create({ data: badge });
+    await prisma.badge.create({
+      data: {
+        slug: badge.slug,
+        name: badge.pirateName,
+        description: badge.description,
+        icon: badge.icon,
+      },
+    });
   }
 
   const people: Array<{

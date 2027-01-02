@@ -6,17 +6,67 @@ export const GAME = {
   rookieWindowDays: 90,
   kudosDailyLimit: 5,
   ranks: [
-    { slug: "curious", name: "Curious", minXp: 0, blurb: "Showing up and looking around." },
-    { slug: "tinkerer", name: "Tinkerer", minXp: 150, blurb: "Trying tools and sharing notes." },
-    { slug: "builder", name: "Builder", minXp: 500, blurb: "Shipping useful work." },
-    { slug: "artisan", name: "Artisan", minXp: 1000, blurb: "Crafting work others reuse." },
-    { slug: "mentor", name: "Mentor", minXp: 1800, blurb: "Helping the guild grow." },
-    { slug: "champion", name: "Champion", minXp: 2800, blurb: "A steady force in the guild." },
-    { slug: "guild-sage", name: "Guild Sage", minXp: 4200, blurb: "Lifetime craft and care." },
+    {
+      slug: "curious",
+      name: "Curious",
+      pirateName: "Deckhand",
+      minXp: 0,
+      blurb: "Showing up and looking around.",
+      pirateBlurb: "New aboard the Guild Galleon.",
+    },
+    {
+      slug: "tinkerer",
+      name: "Tinkerer",
+      pirateName: "Swabbie",
+      minXp: 150,
+      blurb: "Trying tools and sharing notes.",
+      pirateBlurb: "Learning the ropes and sharing notes.",
+    },
+    {
+      slug: "builder",
+      name: "Builder",
+      pirateName: "Sailor",
+      minXp: 500,
+      blurb: "Shipping useful work.",
+      pirateBlurb: "Shipping useful work for the crew.",
+    },
+    {
+      slug: "artisan",
+      name: "Artisan",
+      pirateName: "Boatswain",
+      minXp: 1000,
+      blurb: "Crafting work others reuse.",
+      pirateBlurb: "Crafting work the crew reuses.",
+    },
+    {
+      slug: "mentor",
+      name: "Mentor",
+      pirateName: "Quartermaster",
+      minXp: 1800,
+      blurb: "Helping the guild grow.",
+      pirateBlurb: "Helping the crew grow.",
+    },
+    {
+      slug: "champion",
+      name: "Champion",
+      pirateName: "Captain",
+      minXp: 2800,
+      blurb: "A steady force in the guild.",
+      pirateBlurb: "A steady hand on the helm.",
+    },
+    {
+      slug: "guild-sage",
+      name: "Guild Sage",
+      pirateName: "Pirate Legend",
+      minXp: 4200,
+      blurb: "Lifetime craft and care.",
+      pirateBlurb: "Lifetime craft, care, and stories.",
+    },
   ],
   actions: {
     HOST_SESSION: {
       label: "Host a session",
+      pirateLabel: "Host a gathering",
       xp: 50,
       weeklyCap: 1,
       seasonCap: 6,
@@ -24,6 +74,7 @@ export const GAME = {
     },
     SHIP_PROJECT: {
       label: "Ship a project",
+      pirateLabel: "Ship a project",
       xp: 40,
       weeklyCap: 2,
       seasonCap: 8,
@@ -31,6 +82,7 @@ export const GAME = {
     },
     DEMO_PROJECT: {
       label: "Demo a project",
+      pirateLabel: "Show the crew",
       xp: 25,
       weeklyCap: 2,
       seasonCap: 8,
@@ -38,6 +90,7 @@ export const GAME = {
     },
     ATTEND_SESSION: {
       label: "Attend a session",
+      pirateLabel: "Join a gathering",
       xp: 20,
       weeklyCap: 2,
       seasonCap: 8,
@@ -45,6 +98,7 @@ export const GAME = {
     },
     HELP_PEER_REVIEW: {
       label: "Help someone / peer review",
+      pirateLabel: "Help a crewmate",
       xp: 15,
       weeklyCap: 4,
       seasonCap: 30,
@@ -52,6 +106,7 @@ export const GAME = {
     },
     SHARE_WORK: {
       label: "Share your work",
+      pirateLabel: "Share yer work",
       xp: 15,
       weeklyCap: 2,
       seasonCap: 12,
@@ -59,6 +114,7 @@ export const GAME = {
     },
     COMPLETE_CHALLENGE: {
       label: "Complete a monthly challenge",
+      pirateLabel: "Finish a quest",
       xp: 10,
       weeklyCap: 1,
       seasonCap: 3,
@@ -66,20 +122,88 @@ export const GAME = {
     },
   } satisfies Record<
     ActivityType,
-    { label: string; xp: number; weeklyCap: number; seasonCap: number; hint: string }
+    {
+      label: string;
+      pirateLabel: string;
+      xp: number;
+      weeklyCap: number;
+      seasonCap: number;
+      hint: string;
+    }
   >,
   badges: [
-    { slug: "first-ship", name: "First Ship", description: "Shipped a project.", icon: "🚀" },
-    { slug: "first-demo", name: "Show and Tell", description: "Demoed a project.", icon: "🎤" },
-    { slug: "helper", name: "Helpful Hand", description: "Helped teammates five times.", icon: "🤝" },
-    { slug: "host", name: "Session Host", description: "Hosted a guild session.", icon: "🏕️" },
-    { slug: "first-share", name: "Town Crier", description: "Shared work publicly.", icon: "📣" },
-    { slug: "challenger", name: "Challenger", description: "Completed a monthly challenge.", icon: "🏁" },
-    { slug: "streak-4", name: "Four-Week Flame", description: "Kept a 4-week activity streak.", icon: "🔥" },
-    { slug: "streak-8", name: "Eight-Week Flame", description: "Kept an 8-week activity streak.", icon: "🌟" },
-    { slug: "kudos-giver", name: "Cheer Squad", description: "Gave kudos five times.", icon: "💛" },
-    { slug: "builder-rank", name: "Builder Rank", description: "Reached Builder.", icon: "🛠️" },
+    {
+      slug: "first-ship",
+      name: "First Ship",
+      pirateName: "Maiden Voyage",
+      description: "Shipped a project.",
+      icon: "🚀",
+    },
+    {
+      slug: "first-demo",
+      name: "Show and Tell",
+      pirateName: "Lookout's Spyglass",
+      description: "Demoed a project.",
+      icon: "🎤",
+    },
+    {
+      slug: "helper",
+      name: "Helpful Hand",
+      pirateName: "Helping Hand",
+      description: "Helped teammates five times.",
+      icon: "🤝",
+    },
+    {
+      slug: "host",
+      name: "Session Host",
+      pirateName: "Harbourmaster",
+      description: "Hosted a guild session.",
+      icon: "🏕️",
+    },
+    {
+      slug: "first-share",
+      name: "Town Crier",
+      pirateName: "Signal Flags",
+      description: "Shared work publicly.",
+      icon: "📣",
+    },
+    {
+      slug: "challenger",
+      name: "Challenger",
+      pirateName: "Treasure Hunter",
+      description: "Completed a monthly challenge.",
+      icon: "🏁",
+    },
+    {
+      slug: "streak-4",
+      name: "Four-Week Flame",
+      pirateName: "Four-Week Voyage",
+      description: "Kept a 4-week activity streak.",
+      icon: "🔥",
+    },
+    {
+      slug: "streak-8",
+      name: "Eight-Week Flame",
+      pirateName: "Eight-Week Voyage",
+      description: "Kept an 8-week activity streak.",
+      icon: "🌟",
+    },
+    {
+      slug: "kudos-giver",
+      name: "Cheer Squad",
+      pirateName: "Flag Raiser",
+      description: "Gave kudos five times.",
+      icon: "💛",
+    },
+    {
+      slug: "builder-rank",
+      name: "Builder Rank",
+      pirateName: "Sailor's Stripes",
+      description: "Reached Builder.",
+      icon: "🛠️",
+    },
   ],
 } as const;
 
 export type RankConfig = (typeof GAME.ranks)[number];
+export type BadgeConfig = (typeof GAME.badges)[number];

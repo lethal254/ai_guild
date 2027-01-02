@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { currentSeason } from "@/lib/guild/seasons";
 import { isRookie } from "@/lib/game/calendar";
 import { rankForXp } from "@/lib/game/ranks";
+import { rankDisplayName } from "@/lib/pirate/display";
 
 export type BoardRow = {
   userId: string;
@@ -44,15 +45,21 @@ export async function getLeaderboards(now = new Date()) {
     name: user.name,
     title: user.title,
     score,
-    rankName: rankForXp(user.lifetimeXp).name,
+    rankName: rankDisplayName(rankForXp(user.lifetimeXp)),
     lifetimeXp: user.lifetimeXp,
   });
 
   const byScore = (rows: BoardRow[]) =>
     rows.filter((row) => row.score > 0).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
+  const weeksUntilPort = Math.max(
+    0,
+    Math.ceil((season.endsAt.getTime() - now.getTime()) / (7 * 86400000)),
+  );
+
   return {
     season,
+    weeksUntilPort,
     seasonBoard: byScore(users.map((user) => toRow(user, seasonMap.get(user.id) ?? 0))),
     allTimeBoard: byScore(users.map((user) => toRow(user, user.lifetimeXp))),
     rookieBoard: byScore(

@@ -74,7 +74,10 @@ export async function reconcileMemberProgress(userId: string, now = new Date()) 
   for (const slug of newSlugs) {
     const badge = await prisma.badge.findUnique({ where: { slug } });
     if (!badge) continue;
-    await prisma.userBadge.create({ data: { userId, badgeId: badge.id } });
+    await prisma.userBadge.createMany({
+      data: [{ userId, badgeId: badge.id }],
+      skipDuplicates: true,
+    });
     awarded.push(badge);
   }
 

@@ -136,7 +136,7 @@ export async function logActivity(
   });
 
   refreshGuild();
-  return { message: "Logged. A host or admin will review it before XP lands." };
+  return { message: "Sent to the captain's log. We'll let ye know once it's sealed." };
 }
 
 export async function reviewClaim(formData: FormData) {
@@ -273,7 +273,7 @@ export async function giveKudos(
   });
   await reconcileMemberProgress(user.id);
   refreshGuild();
-  return { message: `Kudos sent to ${recipient.name}. No XP, just appreciation.` };
+  return { message: `Flag raised for ${recipient.name}. No doubloons, just appreciation.` };
 }
 
 export async function submitChallenge(
@@ -323,7 +323,7 @@ export async function submitChallenge(
   });
 
   refreshGuild();
-  return { message: "Entry submitted. XP lands after a host approves it." };
+  return { message: "Quest entry sent. Doubloons land after the captain seals it." };
 }
 
 export async function createChallenge(
@@ -356,7 +356,7 @@ export async function createChallenge(
     },
   });
   refreshGuild();
-  return { message: "Challenge posted." };
+  return { message: "Quest posted for the crew." };
 }
 
 export async function updateProfile(

@@ -11,10 +11,10 @@ export default async function AdminPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="card p-6">
-        <h1 className="font-display text-3xl">Add a member</h1>
+      <section className="wood-panel p-6">
+        <h1 className="font-display text-3xl">Add a crewmate</h1>
         <p className="mt-2 text-muted">Rostered emails can request a magic link.</p>
-        <ActionForm action={addMember} className="mt-4 space-y-3">
+        <ActionForm action={addMember} className="mt-4 space-y-3" successSound="click">
           <input className="field" name="name" placeholder="Name" required />
           <input className="field" name="email" type="email" placeholder="email" required />
           <select className="field" name="role" defaultValue="MEMBER">
@@ -27,11 +27,11 @@ export default async function AdminPage() {
           </button>
         </ActionForm>
       </section>
-      <section className="card p-6">
+      <section className="wood-panel p-6">
         <h2 className="font-display text-2xl">Roster</h2>
         <ul className="mt-4 space-y-2 text-sm">
           {members.map((member) => (
-            <li key={member.id} className="rounded-xl bg-ink/40 px-3 py-2">
+            <li key={member.id} className="rounded-xl bg-sea-950/40 px-3 py-2">
               {member.name} · {member.email} · {member.role.toLowerCase()}
             </li>
           ))}

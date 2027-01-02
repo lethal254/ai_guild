@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { canReview, requireUser } from "@/lib/auth/session";
 import { reviewClaim } from "@/app/actions";
 import { Celebrate } from "@/components/Celebrate";
+import { EmptyState } from "@/components/pirate/EmptyState";
 import { GAME } from "@/config/game";
 
 export default async function ReviewPage({
@@ -20,50 +21,55 @@ export default async function ReviewPage({
   });
 
   const celebrateLabel = params.celebrate
-    ? `${params.who ?? "Member"} earned ${params.xp ?? "0"} XP${params.rankup ? " and ranked up" : ""}${params.badge ? " plus a badge" : ""}.`
+    ? `Deed sealed for ${params.who ?? "a crewmate"}! +${params.xp ?? "0"} doubloons${params.rankup ? " and a promotion" : ""}${params.badge ? " plus a medal" : ""}.`
     : undefined;
 
   return (
     <div className="space-y-6">
       <Celebrate show={params.celebrate === "1"} label={celebrateLabel} />
-      <section className="card p-6">
-        <h1 className="font-display text-3xl">Review queue</h1>
-        <p className="mt-2 text-muted">
-          Approve proof, or send it back. Caps can still approve the activity with 0 XP.
+      <section className="parchment p-6">
+        <h1 className="font-display text-3xl text-ink-900">Captain&apos;s log</h1>
+        <p className="mt-2 text-ink-600">
+          {claims.length === 0
+            ? "All deeds sealed. The log is clear, captain."
+            : `${claims.length} deeds await the captain's seal.`}
         </p>
       </section>
       {claims.length === 0 ? (
-        <p className="text-muted">The queue is clear. Nice hosting.</p>
+        <EmptyState
+          title="The log is clear"
+          body="All deeds sealed. The log is clear, captain."
+        />
       ) : (
         claims.map((claim) => (
-          <article key={claim.id} className="card p-5">
-            <p className="text-sm text-teal">{GAME.actions[claim.type].label}</p>
-            <h2 className="font-display text-2xl">{claim.title}</h2>
-            <p className="text-sm text-muted">
+          <article key={claim.id} className="parchment p-5">
+            <p className="text-sm text-ink-600">{GAME.actions[claim.type].pirateLabel}</p>
+            <h2 className="font-display text-2xl text-ink-900">{claim.title}</h2>
+            <p className="text-sm text-ink-600">
               {claim.user.name} · {claim.occurredOn.toISOString().slice(0, 10)} · {claim.proofKind.toLowerCase().replaceAll("_", " ")}
             </p>
-            {claim.description ? <p className="mt-2">{claim.description}</p> : null}
+            {claim.description ? <p className="mt-2 text-ink-900">{claim.description}</p> : null}
             {claim.proofUrl ? (
-              <p className="mt-2 text-sm">
+              <p className="mt-2 text-sm text-ink-900">
                 Proof:{" "}
-                <a className="text-gold underline" href={claim.proofUrl} target="_blank" rel="noreferrer">
+                <a className="underline" href={claim.proofUrl} target="_blank" rel="noreferrer">
                   {claim.proofUrl}
                 </a>
               </p>
             ) : null}
-            {claim.teammate ? <p className="mt-1 text-sm">Teammate: {claim.teammate.name}</p> : null}
-            {claim.proofNote ? <p className="mt-1 text-sm text-muted">{claim.proofNote}</p> : null}
+            {claim.teammate ? <p className="mt-1 text-sm text-ink-900">Crewmate: {claim.teammate.name}</p> : null}
+            {claim.proofNote ? <p className="mt-1 text-sm text-ink-600">{claim.proofNote}</p> : null}
             <form action={reviewClaim} className="mt-4 flex flex-wrap items-end gap-3">
               <input type="hidden" name="claimId" value={claim.id} />
-              <label className="text-sm">
+              <label className="text-sm text-ink-900">
                 Note
                 <input className="field mt-1" name="reviewNote" />
               </label>
               <button className="btn btn-teal" name="decision" value="approve" type="submit">
-                Approve
+                Seal it
               </button>
-              <button className="btn btn-ghost" name="decision" value="reject" type="submit">
-                Reject
+              <button className="btn btn-ghost text-ink-900" name="decision" value="reject" type="submit">
+                Send back
               </button>
             </form>
           </article>
